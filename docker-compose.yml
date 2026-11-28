@@ -1,0 +1,39 @@
+name: ferreteria
+
+x-base: &base
+  image: ferreteria-don-perno:1.0
+  build: .
+  working_dir: /proyecto
+  volumes:
+    - .:/proyecto
+  environment:
+    TZ: America/Santiago
+    PUERTO: ${PUERTO:-8000}
+
+services:
+  # Aplicación web: http://localhost:8000
+  app:
+    <<: *base
+    ports:
+      - "${PUERTO:-8000}:8000"
+    command: ["python", "herramientas/iniciar.py", "servidor"]
+
+  # Herramientas de prueba:  docker compose run --rm pruebas <comando>
+  #   ej.: docker compose run --rm pruebas pytest --cov=app --cov-branch
+  pruebas:
+    <<: *base
+    profiles: ["herramientas"]
+    entrypoint: ["python", "herramientas/iniciar.py", "ejecutar"]
+    command: ["pytest"]
+
+  # Prueba de carga con interfaz web: http://localhost:8089
+  #   docker compose --profile carga up locust
+  locust:
+    <<: *base
+    profiles: ["carga"]
+    ports:
+      - "8089:8089"
+    entrypoint: ["python", "herramientas/iniciar.py", "ejecutar"]
+    command: ["locust", "-f", "locust/locustfile.py", "--host", "http://app:8000"]
+    depends_on:
+      - app

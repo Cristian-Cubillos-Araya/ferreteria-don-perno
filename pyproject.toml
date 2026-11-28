@@ -1,0 +1,26 @@
+[project]
+name = "ferreteria-don-perno"
+version = "1.0.0"
+description = "Sistema de Inventario y Pedidos de Ferretería Don Perno, versión 1.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+omit = ["app/semilla.py"]
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.mutmut]
+# Cambie el módulo según lo que pide la Parte 3 de su prueba
+source_paths = ["app/logica/precios.py"]
+pytest_add_cli_args_test_selection = ["tests/"]
+also_copy = ["app/"]
+
+[tool.ruff]
+line-length = 120
